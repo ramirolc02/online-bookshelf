@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookshelf SVG Demo</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --highlight-fill: rgba(59, 130, 246, 0.25);
+      --highlight-stroke: rgba(59, 130, 246, 0.8);
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #111827;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+    }
+
+    .frame {
+      position: relative;
+      max-width: 1100px;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .book-path {
+      fill: transparent;
+      stroke: transparent;
+      pointer-events: all;
+      cursor: pointer;
+      transition: fill 180ms ease, stroke 180ms ease, stroke-width 180ms ease;
+    }
+
+    .book-path:hover {
+      fill: var(--highlight-fill);
+      stroke: var(--highlight-stroke);
+      stroke-width: 3px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="frame">
+    <img src="./images/books.jpg" alt="Bookshelf" />
+    <svg class="overlay" id="overlay" aria-label="Book overlay"></svg>
+  </div>
+
+  <script>
+    const DATA_URL = "./book_masks.json";
+    const svg = document.getElementById("overlay");
+
+    fetch(DATA_URL)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data || !data.books) {
+          console.warn("No book data found");
+          return;
+        }
+
+        svg.setAttribute("viewBox", `0 0 ${data.width} ${data.height}`);
+        svg.innerHTML = "";
+
+        data.books.forEach((book) => {
+          const path = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "path"
+          );
+          path.setAttribute("d", book.path);
+          path.setAttribute("class", "book-path");
+          path.setAttribute("data-book-id", book.id);
+          path.setAttribute("tabindex", "0");
+          svg.appendChild(path);
+        });
+      })
+      .catch((err) => {
+        console.error("Failed to load book masks", err);
+      });
+  </script>
+</body>
+
+</html>
